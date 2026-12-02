@@ -1,5 +1,7 @@
 # Beijing PM2.5 Air Quality Dashboard (2013–2017)
 
+**Live Dashboard:** https://beijing-pm25-dashboard.streamlit.app/
+
 Interactive analytics and 6-month projection dashboard built for **CCS4600 Data Mining** at Universiti Putra Malaysia (UPM).
 
 **Authors:** Muhammad Irfan Danish bin Mohd Shamsuri & Ahmad Syukri bin Abd Rahman
