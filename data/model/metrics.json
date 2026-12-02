@@ -1,0 +1,10 @@
+{
+  "model": "Holt-Winters, damped additive trend, additive seasonality (12 months)",
+  "test_months": 10,
+  "hw_mae": 11.87,
+  "hw_mape": 11.89,
+  "baseline": "Same month last year",
+  "baseline_mae": 14.37,
+  "baseline_mape": 16.14,
+  "range": "80% (10th to 90th percentile of 1,000 simulations)"
+}

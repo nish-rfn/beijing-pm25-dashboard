@@ -1,0 +1,16 @@
+[theme]
+base = "light"
+primaryColor = "#1D2733"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F5F7"
+textColor = "#1D2733"
+borderColor = "#E2E5E9"
+baseRadius = "small"
+# Public Sans for text and numbers, Newsreader for the headline and chart findings. Falls back to the system font offline.
+font = "Public Sans:https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&display=swap"
+headingFont = "Newsreader:https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+headingFontSizes = ["2.3rem", "1.5rem", "1.25rem", "1rem", "0.9rem", "0.8rem"]
+
+[browser]
+gatherUsageStats = false
