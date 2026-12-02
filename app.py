@@ -145,7 +145,7 @@ def day_strip(city):
 missing = [p for p in [CLEAN, MODEL / "monthly_pm25.csv", MODEL / "projection.csv"] if not p.exists()]
 if missing:
     st.error("Data files are missing: " + ", ".join(str(p.relative_to(ROOT)) for p in missing)
-             + ". Run CCS4600_PA_Notebook.ipynb top to bottom first; it writes these files.")
+             + ". Run CCS4600_PA_Notebook.ipynb from top to bottom first. It creates these files.")
     st.stop()
 
 st.markdown(CSS, unsafe_allow_html=True)
@@ -160,16 +160,16 @@ with st.sidebar:
     types_all = hourly.drop_duplicates("station").set_index("station")["station_type"]
     # One compact choice instead of 12 removable chips; "Pick stations" opens the full list for comparisons.
     group = st.radio("Stations", ["All 12 stations", "Urban (8)", "Suburban (4)", "Pick stations"],
-                     help="Applies to the 'What happened' view. The projection covers the whole city.")
+                     help="Changes the charts in 'What happened'. The projection always uses the whole city.")
     if group == "Pick stations":
-        picked = st.multiselect("Choose one or more", stations, default=["Dongsi", "Huairou"])
+        picked = st.multiselect("Pick one or more stations", stations, default=["Dongsi", "Huairou"])
     elif group == "All 12 stations":
         picked = stations
     else:
         picked = [s for s in stations if types_all[s] == group.split()[0]]
     start, end = st.select_slider("Period", options=list(month_starts), value=(month_starts[0], month_starts[-1]),
                                   format_func=lambda d: d.strftime("%b %Y"),
-                                  help="Zooms the day strip and every chart in the 'What happened' view.")
+                                  help="Sets which months the day strip and the 'What happened' charts show.")
     st.caption("Urban stations: Aotizhongxin, Dongsi, Guanyuan, Gucheng, Nongzhanguan, Tiantan, Wanliu, Wanshouxigong. "
                "Suburban: Changping, Dingling, Huairou, Shunyi.")
 period_end = end + pd.offsets.MonthEnd(1) + pd.Timedelta(hours=23)
@@ -179,13 +179,13 @@ daily_all = hourly.groupby(["station", hourly["datetime"].dt.date], observed=Tru
 share_over_all = (daily_all > LIMIT).mean() * 100
 city_daily = hourly.groupby(hourly["datetime"].dt.normalize())["PM2.5"].mean()
 
-st.title(f"Beijing's PM2.5 broke China's daily limit on {share_over_all:.0f}% of station-days, with winter the danger season")
+st.title(f"Beijing's PM2.5 went over China's daily limit on {share_over_all:.0f}% of days with winter as the worst season")
 st.markdown('<p class="dek">For Beijing\'s environmental health officer: hourly readings from 12 monitoring stations, '
             'March 2013 to February 2017.</p>', unsafe_allow_html=True)
 day_strip(city_daily.loc[start:period_end])
 span = f"in {start:%b %Y}" if start == end else f"from {start:%b %Y} to {end:%b %Y}"
-st.caption(f"Each stripe is one day {span}, averaged over all 12 stations. "
-           "Its colour is the AQI band (HJ 633-2012). Move the period slider to zoom in.")
+st.caption(f"Each stripe is one day {span}, using the average of all 12 stations. "
+           "The colour shows that day's air quality band under China's HJ 633-2012 scale. Use the Period slider to zoom in.")
 
 past, future = st.tabs(["What happened (2013 to 2017)", "What to expect (projection)"])
 
@@ -200,8 +200,8 @@ with past:
         by_station = sel.groupby("station", observed=True)["PM2.5"].mean().sort_values()
 
         kpi_row([
-            ("Mean PM2.5", f"{sel['PM2.5'].mean():.0f} µg/m³", "Average of all hourly readings selected"),
-            ("Days over the limit", f"{(daily > LIMIT).mean() * 100:.0f}%", "Station-days with a daily mean above 75"),
+            ("Mean PM2.5", f"{sel['PM2.5'].mean():.0f} µg/m³", "Average across every hourly reading you selected"),
+            ("Days over the limit", f"{(daily > LIMIT).mean() * 100:.0f}%", "Days when PM2.5 was over the 75 µg/m³ daily limit"),
             ("Worst month", MONTHS[by_month.idxmax() - 1], f"Averages {by_month.max():.0f} µg/m³"),
             ("Most polluted station", by_station.index[-1], f"Averages {by_station.iloc[-1]:.0f} µg/m³"),
         ])
@@ -219,7 +219,7 @@ with past:
             base_layout(fig, yaxis_title="Monthly mean PM2.5 (µg/m³)", yaxis_rangemode="tozero",
                         yaxis_range=[0, trend.max() * 1.15])
             show(fig)
-            st.caption("Line chart: change over time. Each point is a monthly mean, coloured by its AQI band.")
+            st.caption("A line chart shows change over time. Each dot is one month's average, coloured by its air quality band.")
 
         with right:
             st.subheader("Urban stations run higher")
@@ -241,8 +241,9 @@ with past:
             fig.add_annotation(x=LIMIT, y=1, yref="paper", text="Daily limit 75", showarrow=False, xanchor="center",
                                yanchor="bottom", yshift=2, font=dict(color=LIMIT_RED, size=12))
             show(fig)
-            st.caption("Sorted bar chart: ranks all 12 stations for the chosen period. Dark bars are urban, grey bars suburban. "
-                       "Faded bars are not selected. Bars start at zero.")
+            st.caption("Bars sorted from highest to lowest rank the 12 stations for the months you chose. Dark bars are urban "
+                       "stations and grey bars are suburban. Faded bars are stations you did not pick. The axis starts at zero "
+                       "so you can compare bar lengths fairly.")
 
         left, right = st.columns(2, gap="large")
         with left:
@@ -258,8 +259,8 @@ with past:
             base_layout(fig, xaxis_title="Hour of day", yaxis_autorange="reversed", hovermode="closest")
             fig.update_xaxes(dtick=3)
             show(fig)
-            st.caption("Heatmap: two time cycles at once, month down and hour across. "
-                       "Colours blend along the AQI key at the top, so darker cells mean more PM2.5.")
+            st.caption("A heatmap shows two cycles at once, with months down the side and hours across the bottom. "
+                       "Darker cells mean more PM2.5, following the colour key at the top.")
 
         with right:
             st.subheader("East and south winds bring smog")
@@ -277,19 +278,19 @@ with past:
                                    radialaxis=dict(range=[0, max(wind.max(), LIMIT) * 1.05], gridcolor=RULE, angle=45,
                                                    tickangle=45, tickfont=dict(size=10, color=MUTED))))
             show(fig)
-            st.caption("Wind rose: wind direction is circular, so a polar bar shows it in compass order. "
-                       "Bar length is mean PM2.5 when the wind blows from that direction. Bar colour is its AQI band.")
+            st.caption("A wind rose puts each wind direction where it sits on a compass. A longer bar means more PM2.5 "
+                       "when the wind comes from that side. The colour shows the air quality band.")
 
 # ---------- Predictive view ----------
 with future:
-    st.caption("This view covers the whole city: the model forecasts the average of all 12 stations, so the station and period filters do not apply here.")
+    st.caption("This tab forecasts the average of all 12 stations, so the Stations and Period filters do not change it.")
     first = proj.iloc[0]
     kpi_row([
         ("Model error (MAPE)", f"{metrics['hw_mape']:.1f}%",
-         f"{metrics['baseline_mape'] - metrics['hw_mape']:.1f} pts better than repeating last year ({metrics['baseline_mape']:.1f}%)"),
-        ("Average miss (MAE)", f"{metrics['hw_mae']:.1f} µg/m³", f"Baseline misses by {metrics['baseline_mae']:.1f} on the same 10 months"),
-        (f"Projected for {first['month']:%b %Y}", f"{first['projection']:.0f} µg/m³", "City-wide monthly mean"),
-        (f"Likely range, {first['month']:%b %Y}", f"{first['lower']:.0f} to {first['upper']:.0f}", "8 of 10 simulated futures land here"),
+         f"{metrics['baseline_mape'] - metrics['hw_mape']:.1f} points lower than repeating last year's value ({metrics['baseline_mape']:.1f}%)"),
+        ("Average miss (MAE)", f"{metrics['hw_mae']:.1f} µg/m³", f"Repeating last year misses by {metrics['baseline_mae']:.1f} on the same 10 months"),
+        (f"Projected for {first['month']:%b %Y}", f"{first['projection']:.0f} µg/m³", "Average for the whole city that month"),
+        (f"Likely range, {first['month']:%b %Y}", f"{first['lower']:.0f} to {first['upper']:.0f}", "8 in 10 simulated outcomes fall in this range"),
     ])
 
     st.subheader("Expect PM2.5 to ease from March into summer")
@@ -309,8 +310,8 @@ with future:
                        xanchor="right", yanchor="bottom", yshift=6, font=dict(color=MODEL_BLUE), bgcolor="rgba(255,255,255,0.85)")
     base_layout(fig, height=380, yaxis_title="Monthly mean PM2.5 (µg/m³)", yaxis_rangemode="tozero")
     show(fig)
-    st.caption("Line with a shaded band: history as a solid line, the projection dashed in blue. "
-               "The band is the range where 8 of 10 simulated futures land.")
+    st.caption("The solid line is what happened. The blue dashed line is the forecast, and the shaded band shows "
+               "where 8 in 10 simulated outcomes fall.")
 
     left, right = st.columns([3, 2], gap="large")
     with left:
@@ -323,24 +324,25 @@ with future:
             fig.add_annotation(x=test["month"].iloc[-1], y=test[col].iloc[-1], text=name, showarrow=False, xanchor="left", xshift=8, font=dict(color=colour, size=12))
         base_layout(fig, yaxis_title="Monthly mean PM2.5 (µg/m³)", yaxis_rangemode="tozero", margin=dict(l=8, r=90, t=8, b=8))
         show(fig)
-        st.caption("Predicted against actual on the 10 months the model never saw. Line styles differ as well as colours.")
+        st.caption("We hid the last 10 months from the model, then compared its forecast with what happened. "
+                   "Each line has its own style as well as its own colour.")
     with right:
         st.subheader("Projection table")
         table = proj.assign(Month=proj["month"].dt.strftime("%b %Y"))[["Month", "projection", "lower", "upper"]]
         table.columns = ["Month", "Projected (µg/m³)", "Low", "High"]
         st.dataframe(table.round(0).astype({"Projected (µg/m³)": int, "Low": int, "High": int}), hide_index=True, width="stretch")
-        st.caption(f"Model: {metrics['model']}. Monthly averages hide daily spikes, so keep using daily forecasts for the alerts themselves.")
+        st.caption(f"Model: {metrics['model']}. A monthly average hides short spikes, so use daily forecasts to decide when to send alerts.")
 
     # The data story ends with an action. Every number is computed here from the full network, so it matches the report.
     st.subheader("What we recommend")
     worst = (daily_all > LIMIT).groupby(level="station").mean().mul(100)
     calm, windy = hourly.loc[hourly["WSPM"] < 1, "PM2.5"].mean(), hourly.loc[hourly["WSPM"] >= 3, "PM2.5"].mean()
     acts = [("Keep alert teams on duty into spring",
-             f"Projected monthly means stay at {proj['projection'].iloc[:5].min():.0f} µg/m³ or above until {proj['month'].iloc[4]:%B %Y}."),
+             f"The forecast stays at {proj['projection'].iloc[:5].min():.0f} µg/m³ or more every month until {proj['month'].iloc[4]:%B %Y}."),
             ("Watch the urban stations closely",
-             f"{worst.idxmax()} broke the daily limit on {worst.max():.0f}% of days, the highest of the 12 stations."),
+             f"{worst.idxmax()} went over the daily limit on {worst.max():.0f}% of days, more than any other station."),
             ("Treat calm air as a smog warning",
-             f"Hours with wind under 1 m/s averaged {calm:.0f} µg/m³, against {windy:.0f} in wind of 3 m/s or more.")]
+             f"When the wind was under 1 m/s, PM2.5 averaged {calm:.0f} µg/m³. In wind of 3 m/s or more, it averaged {windy:.0f}.")]
     st.markdown('<div class="acts">' + "".join(f'<div class="act"><p class="h">{h}</p><p>{t}</p></div>' for h, t in acts)
                 + "</div>", unsafe_allow_html=True)
 
