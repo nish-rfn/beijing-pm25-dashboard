@@ -23,4 +23,10 @@ streamlit run app.py
 ## Data Source
 Chen, S. (2017). *Beijing Multi-Site Air Quality* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5RK5G (CC BY 4.0).
 
-To keep the repository lightweight for Streamlit Community Cloud, `data/model/hourly_dashboard.csv.gz` stores the 8 cleaned columns used by `app.py` (2.7 MB compressed vs. 57 MB raw CSV). Running `CCS4600_PA_Notebook.ipynb` on the full UCI dataset rebuilds `data/clean/beijing_cleaned.csv`, which `app.py` will automatically prefer if present.
+## Data Folders
+- `data/raw/`: the 12 original station files from UCI, which the notebook reads.
+- `data/clean/beijing_cleaned.csv.gz`: the cleaned data from Task 2, 414,781 rows and 23 columns, gzipped from 57 MB to 11 MB.
+- `data/model/`: the projection, held-out test results and metrics from Task 4, plus `hourly_dashboard.csv.gz`, the 8 columns `app.py` needs on Streamlit Cloud.
+
+Running `CCS4600_PA_Notebook.ipynb` rebuilds `data/clean/beijing_cleaned.csv` from `data/raw/`. `app.py` uses that file when it exists.
+
