@@ -29,4 +29,3 @@ Chen, S. (2017). *Beijing Multi-Site Air Quality* [Dataset]. UCI Machine Learnin
 - `data/model/`: the projection, held-out test results and metrics from Task 4, plus `hourly_dashboard.csv.gz`, the 8 columns `app.py` needs on Streamlit Cloud.
 
 Running `CCS4600_PA_Notebook.ipynb` rebuilds `data/clean/beijing_cleaned.csv` from `data/raw/`. `app.py` uses that file when it exists.
-
